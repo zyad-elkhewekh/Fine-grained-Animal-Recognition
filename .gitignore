@@ -1,2 +1,9 @@
 CVDatasetFall26.zip
 CVDatasetFall26/
+Dataset/
+.venv/
+.venv312/
+__pycache__/
+*.pyc
+.idea/
+.ipynb_checkpoints/

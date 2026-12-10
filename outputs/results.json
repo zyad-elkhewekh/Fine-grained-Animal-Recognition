@@ -1,0 +1,7 @@
+{
+  "train_pct": 0.8,
+  "val_pct": 0.2,
+  "best_val_acc": 0.9872574572835215,
+  "train_time_sec": 6318.833667039871,
+  "val_inference_time_sec": 58.87733483314514
+}
