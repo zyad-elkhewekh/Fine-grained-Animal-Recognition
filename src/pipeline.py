@@ -1,3 +1,53 @@
+import os
+from pathlib import Path
+
+import cv2
+import matplotlib.pyplot as plt
+import torch
+from PIL import Image
+from ultralytics import YOLO
+os.environ["WANDB_DISABLED"] = "true"
+os.environ["YOLO_VERBOSE"] = "True"
+
+print("PyTorch version:", torch.__version__)
+print("CUDA available:", torch.cuda.is_available())
+if torch.cuda.is_available():
+    print("Device:", torch.cuda.get_device_name(0))
+    print("CUDA version:", torch.version.cuda)
+
+    
+# Auto-detect environment (Kaggle vs. Local Linux/Windows)
+if Path("/kaggle/input").exists():
+    SEARCH_ROOT = Path("/kaggle/input")
+    OUT_DIR = Path("/kaggle/working/outputs/part_c_detection")
+else:
+    # Find the project root dynamically (works whether cwd is repo root or 'notebooks/')
+    cwd = Path.cwd().resolve()
+    PROJECT_ROOT = cwd.parent if cwd.name == "notebooks" else cwd
+    
+    SEARCH_ROOT = PROJECT_ROOT
+    OUT_DIR = PROJECT_ROOT / "outputs" / "part_c_detection"
+
+# Auto-locate splits.csv (will find outputs/splits.csv locally or dataset splits on Kaggle)
+SPLITS_CSV = next(SEARCH_ROOT.rglob("splits.csv"))
+
+# Auto-locate CVDatasetFall26 / Birds parent directory
+DATASET_ROOT = next(SEARCH_ROOT.rglob("Birds")).parent
+
+YOLO_DATA_DIR = OUT_DIR / "yolo_birds_dataset"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
+
+SEED = 42
+IMG_SIZE = 640
+EPOCHS = 30
+BATCH_SIZE = 32  # Reduce to 16 if local GPU VRAM is limited
+
+print("Environment:", "Kaggle" if Path("/kaggle/input").exists() else f"Local ({os.name})")
+print("SPLITS_CSV  :", SPLITS_CSV)
+print("DATASET_ROOT:", DATASET_ROOT)
+print("OUT_DIR     :", OUT_DIR)
+
+
 def load_bird_detector(weights_path=OUT_DIR / "bird_detector" / "weights" / "best.pt") -> YOLO:
     """Load the trained bird object detection model."""
     return YOLO(str(weights_path))
