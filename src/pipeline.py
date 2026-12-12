@@ -6,50 +6,36 @@ import matplotlib.pyplot as plt
 import torch
 from PIL import Image
 from ultralytics import YOLO
+
 os.environ["WANDB_DISABLED"] = "true"
 os.environ["YOLO_VERBOSE"] = "True"
 
-print("PyTorch version:", torch.__version__)
-print("CUDA available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print("Device:", torch.cuda.get_device_name(0))
-    print("CUDA version:", torch.version.cuda)
+# Resolve project root reliably regardless of working directory
+# Use .parent.parent if pipeline.py is inside a subfolder (e.g., src/), or .parent if at repo root
+_FILE_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = _FILE_DIR.parent if _FILE_DIR.name in {"src", "scripts", "notebooks"} else _FILE_DIR
 
-    
-# Auto-detect environment (Kaggle vs. Local Linux/Windows)
 if Path("/kaggle/input").exists():
     SEARCH_ROOT = Path("/kaggle/input")
     OUT_DIR = Path("/kaggle/working/outputs/part_c_detection")
 else:
-    # Find the project root dynamically (works whether cwd is repo root or 'notebooks/')
-    cwd = Path.cwd().resolve()
-    PROJECT_ROOT = cwd.parent if cwd.name == "notebooks" else cwd
-    
     SEARCH_ROOT = PROJECT_ROOT
     OUT_DIR = PROJECT_ROOT / "outputs" / "part_c_detection"
 
-# Auto-locate splits.csv (will find outputs/splits.csv locally or dataset splits on Kaggle)
-SPLITS_CSV = next(SEARCH_ROOT.rglob("splits.csv"))
-
-# Auto-locate CVDatasetFall26 / Birds parent directory
-DATASET_ROOT = next(SEARCH_ROOT.rglob("Birds")).parent
-
 YOLO_DATA_DIR = OUT_DIR / "yolo_birds_dataset"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+DEFAULT_WEIGHTS = OUT_DIR / "bird_detector" / "weights" / "best.pt"
 
 SEED = 42
 IMG_SIZE = 640
 EPOCHS = 30
 BATCH_SIZE = 32  # Reduce to 16 if local GPU VRAM is limited
 
-print("Environment:", "Kaggle" if Path("/kaggle/input").exists() else f"Local ({os.name})")
-print("SPLITS_CSV  :", SPLITS_CSV)
-print("DATASET_ROOT:", DATASET_ROOT)
-print("OUT_DIR     :", OUT_DIR)
 
-
-def load_bird_detector(weights_path=OUT_DIR / "bird_detector" / "weights" / "best.pt") -> YOLO:
+def load_bird_detector(weights_path: str | Path = DEFAULT_WEIGHTS) -> YOLO:
     """Load the trained bird object detection model."""
+    weights_path = Path(weights_path)
+    if not weights_path.exists():
+        raise FileNotFoundError(f"Bird detector weights not found at: {weights_path}")
     return YOLO(str(weights_path))
 
 
@@ -60,6 +46,9 @@ def detect_and_crop_bird(model: YOLO, image_path: str | Path, pad_ratio: float =
       2. vis_bgr (np.ndarray): Annotated BGR image with bounding box for exam deliverable.
     """
     img_bgr = cv2.imread(str(image_path))
+    if img_bgr is None:
+        raise FileNotFoundError(f"Could not read image at: {image_path}")
+
     h, w = img_bgr.shape[:2]
 
     res = model.predict(img_bgr, conf=0.25, verbose=False)[0]
@@ -89,20 +78,38 @@ def detect_and_crop_bird(model: YOLO, image_path: str | Path, pad_ratio: float =
     return cropped_pil, vis_bgr
 
 
-# Quick test on one validation image
-detector = load_bird_detector()
-test_img_path = sorted((YOLO_DATA_DIR / "images" / "val").glob("*"))[0]
-cropped_bird, vis_img = detect_and_crop_bird(detector, test_img_path)
+if __name__ == "__main__":
+    print("PyTorch version:", torch.__version__)
+    print("CUDA available:", torch.cuda.is_available())
+    if torch.cuda.is_available():
+        print("Device:", torch.cuda.get_device_name(0))
+        print("CUDA version:", torch.version.cuda)
 
-fig, ax = plt.subplots(1, 2, figsize=(8, 4))
-ax[0].imshow(cv2.cvtColor(vis_img, cv2.COLOR_BGR2RGB))
-ax[0].set_title("Detection Visualization")
-ax[0].axis("off")
+    splits_csv = next(SEARCH_ROOT.rglob("splits.csv"), None)
+    birds_dir = next(SEARCH_ROOT.rglob("Birds"), None)
+    dataset_root = birds_dir.parent if birds_dir else None
 
-ax[1].imshow(cropped_bird)
-ax[1].set_title("Cropped Output for Part D")
-ax[1].axis("off")
-plt.tight_layout()
-plt.show()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    print("Environment :", "Kaggle" if Path("/kaggle/input").exists() else f"Local ({os.name})")
+    print("SPLITS_CSV  :", splits_csv)
+    print("DATASET_ROOT:", dataset_root)
+    print("OUT_DIR     :", OUT_DIR)
 
+    # Quick test on one validation image
+    detector = load_bird_detector()
+    val_imgs = sorted((YOLO_DATA_DIR / "images" / "val").glob("*"))
+    if not val_imgs:
+        raise FileNotFoundError(f"No validation images found in {YOLO_DATA_DIR / 'images' / 'val'}")
 
+    cropped_bird, vis_img = detect_and_crop_bird(detector, val_imgs[0])
+
+    fig, ax = plt.subplots(1, 2, figsize=(8, 4))
+    ax[0].imshow(cv2.cvtColor(vis_img, cv2.COLOR_BGR2RGB))
+    ax[0].set_title("Detection Visualization")
+    ax[0].axis("off")
+
+    ax[1].imshow(cropped_bird)
+    ax[1].set_title("Cropped Output for Part D")
+    ax[1].axis("off")
+    plt.tight_layout()
+    plt.show()
