@@ -1,0 +1,6 @@
+{
+  "train_seconds": 4461.296345949173,
+  "best_val_acc": 0.9080756013745704,
+  "train_images": 4669,
+  "val_images": 1164
+}
