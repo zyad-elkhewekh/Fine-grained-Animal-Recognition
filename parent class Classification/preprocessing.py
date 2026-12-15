@@ -10,8 +10,6 @@ import pandas as pd
 import torch
 import torch.nn as nn
 from PIL import Image
-from sklearn.metrics import classification_report, confusion_matrix
-from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms
 
@@ -87,13 +85,28 @@ def build_index():
 
 
 def make_split(df):
-
+    # Keep preprocessing usable without scikit-learn. Allocate validation samples
+    # per breed when possible, otherwise stratify by the broader parent class.
+    df = df.copy()
     key = df.parent + "/" + df.subclass
     strat = key if key.value_counts().min() >= 2 else df.parent
-    train_idx, val_idx = train_test_split(
-        df.index, test_size=VAL_FRAC, stratify=strat, random_state=SEED)
+    rng = np.random.RandomState(SEED)
+    validation_indices = []
+    for _, group in df.groupby(strat, sort=True):
+        indices = group.index.to_numpy(copy=True)
+        rng.shuffle(indices)
+        if len(indices) >= 2:
+            count = min(len(indices) - 1, max(1, round(len(indices) * VAL_FRAC)))
+            validation_indices.extend(indices[:count])
+
+    # Tiny datasets may have only singleton groups; still reserve one image.
+    if not validation_indices and len(df) > 1:
+        indices = df.index.to_numpy(copy=True)
+        rng.shuffle(indices)
+        validation_indices = [indices[0]]
+
     df["split"] = "train"
-    df.loc[val_idx, "split"] = "val"
+    df.loc[validation_indices, "split"] = "val"
     df.to_csv(OUT / "splits.csv", index=False)   # share this CSV with the team!
     print(df.groupby(["split", "parent"]).size().unstack())
     return df
