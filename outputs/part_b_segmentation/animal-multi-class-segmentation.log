@@ -1,0 +1,54 @@
+7.7s 1 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+7.7s 2 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+7.7s 3 0.00s - to python to disable frozen modules.
+7.7s 4 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+8.3s 5 0.00s - Debugger warning: It seems that frozen modules are being used, which may
+8.3s 6 0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+8.3s 7 0.00s - to python to disable frozen modules.
+8.3s 8 0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+30.3s 9 Total rows: 17264
+30.3s 10 split  parent
+30.3s 11 train  Bird      9142
+30.3s 12 Cat       1369
+30.3s 13 Dog       3300
+30.3s 14 val    Bird      2289
+30.3s 15 Cat        345
+30.3s 16 Dog        819
+30.3s 17 dtype: int64
+31.4s 18 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+31.4s 19 
+31.4s 20 Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+3068.1s 21 Epoch 01/25 | loss 0.2837 | mIoU 0.7749 | bg 0.945 bird 0.802 cat 0.631 dog 0.722 | train 2519.6s | eval 515.0s
+3626.1s 22 Epoch 02/25 | loss 0.1572 | mIoU 0.8535 | bg 0.954 bird 0.834 cat 0.805 dog 0.821 | train 508.7s | eval 49.2s
+4184.1s 23 Epoch 03/25 | loss 0.1326 | mIoU 0.8286 | bg 0.953 bird 0.818 cat 0.746 dog 0.798 | train 508.3s | eval 49.5s
+4740.3s 24 Epoch 04/25 | loss 0.1275 | mIoU 0.8294 | bg 0.951 bird 0.832 cat 0.737 dog 0.798 | train 507.7s | eval 48.7s
+5299.7s 25 Epoch 05/25 | loss 0.1086 | mIoU 0.8419 | bg 0.955 bird 0.840 cat 0.768 dog 0.804 | train 508.2s | eval 51.2s
+5857.3s 26 Epoch 06/25 | loss 0.1036 | mIoU 0.8360 | bg 0.960 bird 0.840 cat 0.756 dog 0.787 | train 508.7s | eval 49.0s
+6414.8s 27 Epoch 07/25 | loss 0.0926 | mIoU 0.8645 | bg 0.962 bird 0.864 cat 0.804 dog 0.828 | train 508.0s | eval 49.4s
+6972.2s 28 Epoch 08/25 | loss 0.0921 | mIoU 0.8118 | bg 0.959 bird 0.853 cat 0.675 dog 0.760 | train 508.4s | eval 49.0s
+7527.5s 29 Epoch 09/25 | loss 0.0833 | mIoU 0.8813 | bg 0.962 bird 0.856 cat 0.851 dog 0.857 | train 506.7s | eval 48.4s
+8082.1s 30 Epoch 10/25 | loss 0.0733 | mIoU 0.8888 | bg 0.965 bird 0.875 cat 0.846 dog 0.869 | train 506.3s | eval 48.3s
+8641.0s 31 Epoch 11/25 | loss 0.0723 | mIoU 0.8930 | bg 0.965 bird 0.873 cat 0.864 dog 0.871 | train 509.0s | eval 49.7s
+9201.8s 32 Epoch 12/25 | loss 0.0666 | mIoU 0.8779 | bg 0.965 bird 0.867 cat 0.830 dog 0.850 | train 510.6s | eval 50.2s
+9761.9s 33 Epoch 13/25 | loss 0.0636 | mIoU 0.8838 | bg 0.964 bird 0.866 cat 0.838 dog 0.867 | train 510.1s | eval 50.0s
+10321.9s 34 Epoch 14/25 | loss 0.0616 | mIoU 0.9014 | bg 0.967 bird 0.880 cat 0.875 dog 0.883 | train 510.1s | eval 49.7s
+10881.6s 35 Epoch 15/25 | loss 0.0522 | mIoU 0.9060 | bg 0.969 bird 0.884 cat 0.882 dog 0.889 | train 509.8s | eval 49.9s
+11442.1s 36 Epoch 16/25 | loss 0.0514 | mIoU 0.9011 | bg 0.966 bird 0.879 cat 0.879 dog 0.880 | train 510.1s | eval 50.3s
+12000.7s 37 Epoch 17/25 | loss 0.0494 | mIoU 0.9061 | bg 0.969 bird 0.884 cat 0.883 dog 0.888 | train 509.4s | eval 49.1s
+12558.9s 38 Epoch 18/25 | loss 0.0469 | mIoU 0.9014 | bg 0.969 bird 0.886 cat 0.867 dog 0.884 | train 509.1s | eval 49.2s
+13117.0s 39 Epoch 19/25 | loss 0.0462 | mIoU 0.9048 | bg 0.969 bird 0.886 cat 0.875 dog 0.889 | train 508.7s | eval 49.4s
+13675.2s 40 Epoch 20/25 | loss 0.0437 | mIoU 0.9117 | bg 0.970 bird 0.891 cat 0.889 dog 0.897 | train 509.1s | eval 49.0s
+14233.8s 41 Epoch 21/25 | loss 0.0429 | mIoU 0.9127 | bg 0.971 bird 0.893 cat 0.890 dog 0.898 | train 509.1s | eval 49.3s
+14791.5s 42 Epoch 22/25 | loss 0.0419 | mIoU 0.9141 | bg 0.970 bird 0.891 cat 0.894 dog 0.901 | train 508.7s | eval 48.9s
+15349.0s 43 Epoch 23/25 | loss 0.0410 | mIoU 0.9164 | bg 0.971 bird 0.894 cat 0.899 dog 0.902 | train 508.2s | eval 49.1s
+15905.8s 44 Epoch 24/25 | loss 0.0413 | mIoU 0.9166 | bg 0.971 bird 0.894 cat 0.899 dog 0.902 | train 508.1s | eval 48.5s
+16465.9s 45 Epoch 25/25 | loss 0.0405 | mIoU 0.9152 | bg 0.971 bird 0.893 cat 0.897 dog 0.900 | train 510.3s | eval 49.8s
+16465.9s 46 Total train time: 14730.92s | Total eval time: 1699.77s
+16472.2s 47 /usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+16472.2s 48 cells[i][c] = re.sub('\\\\\|', '|', cell)
+16472.4s 49 /usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+16472.4s 50 text = re.sub(r'_', '\_', text) # Escape underscores in display text
+16473.2s 51 [NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+16473.3s 52 [NbConvertApp] Writing 343933 bytes to __notebook__.ipynb
+16475.8s 53 [NbConvertApp] Converting notebook __notebook__.ipynb to html
+16476.4s 54 [NbConvertApp] Writing 592728 bytes to __results__.html
