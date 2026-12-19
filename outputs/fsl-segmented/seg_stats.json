@@ -1,0 +1,10 @@
+{
+  "mask_source": "pred",
+  "crop": false,
+  "total_images": 11431,
+  "newly_processed": 0,
+  "bird_mask": 0,
+  "any_fg_fallback": 0,
+  "empty_fallback": 0,
+  "preprocess_seconds": 0.0
+}
