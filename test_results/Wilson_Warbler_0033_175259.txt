@@ -1,0 +1,2 @@
+bird
+detected: Wilson_Warbler | segmented: Wilson_Warbler

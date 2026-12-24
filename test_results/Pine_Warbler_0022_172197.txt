@@ -1,0 +1,2 @@
+bird
+detected: Pine_Warbler | segmented: Pine_Warbler

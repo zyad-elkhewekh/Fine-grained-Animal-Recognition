@@ -1,0 +1,2 @@
+bird
+detected: Herring_Gull | segmented: Herring_Gull

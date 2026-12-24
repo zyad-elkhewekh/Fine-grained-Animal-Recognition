@@ -1,0 +1,2 @@
+bird
+detected: Green_tailed_Towhee | segmented: Green_tailed_Towhee

@@ -1,0 +1,2 @@
+bird
+detected: Clark_Nutcracker | segmented: Clark_Nutcracker

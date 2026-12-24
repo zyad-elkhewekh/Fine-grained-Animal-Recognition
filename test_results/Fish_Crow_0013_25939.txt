@@ -1,0 +1,2 @@
+bird
+detected: Fish_Crow | segmented: Shiny_Cowbird

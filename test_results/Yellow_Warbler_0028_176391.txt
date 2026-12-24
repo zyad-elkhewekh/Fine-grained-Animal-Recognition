@@ -1,0 +1,2 @@
+bird
+detected: Yellow_Warbler | segmented: Yellow_Warbler

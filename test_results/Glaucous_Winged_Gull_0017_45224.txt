@@ -1,0 +1,2 @@
+bird
+detected: Glaucous_winged_Gull | segmented: Glaucous_winged_Gull

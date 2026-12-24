@@ -1,0 +1,2 @@
+bird
+detected: American_Pipit | segmented: Sage_Thrasher
