@@ -1,0 +1,5 @@
+path: /home/azad/Desktop/Fine-grained-Animal-Recognition/outputs/part_c_detection/yolo_birds_dataset
+train: images/train
+val: images/val
+nc: 1
+names: ['bird']

@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 800" width="1400" height="800" font-family="DejaVu Sans, Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563EB" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="1" stdDeviation="1.5" flood-color="#0F172A" flood-opacity="0.08" />
+    </filter>
+  </defs>
+
+  <rect width="1400" height="800" fill="#FFFFFF" />
+
+  <text x="700" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0F172A">YOLO11s Object Detection Architecture</text>
+  <text x="700" y="60" text-anchor="middle" font-size="13" fill="#475569">Input: 640×640×3   |   Single-Class Bird Detection (nc = 1)   |   Total Raw Predictions: 8,400</text>
+
+  
+  <rect x="24" y="82" width="350" height="630" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="199" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">1. Backbone (Feature Extraction)</text>
+
+  <rect x="394" y="82" width="420" height="630" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="604" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">2. Neck (PAN-FPN Feature Fusion)</text>
+
+  <rect x="834" y="82" width="320" height="630" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="994" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">3. Decoupled Head (Anchor-Free)</text>
+
+  <rect x="1174" y="82" width="202" height="630" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="1275" y="106" text-anchor="middle" font-size="14" font-weight="700" fill="#1E293B">4. Post-Processing</text>
+
+  
+  <rect x="109" y="124" width="180" height="44" rx="6" fill="#E2E8F0" stroke="#475569" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="199" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Input Image</text>
+  <text x="199" y="159" text-anchor="middle" font-size="11" fill="#334155">[B, 3, 640, 640]</text>
+  <line x1="199" y1="168" x2="199" y2="188" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="89" y="190" width="220" height="44" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="199" y="209" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A">Conv (s=2) → Conv + C3k2</text>
+  <text x="199" y="225" text-anchor="middle" font-size="10.5" fill="#1E40AF">320×320 → 160×160 (s=4)</text>
+  <line x1="199" y1="234" x2="199" y2="256" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="89" y="258" width="220" height="54" rx="6" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="199" y="279" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A">Conv (s=2) + C3k2  [P3]</text>
+  <text x="199" y="297" text-anchor="middle" font-size="11" fill="#1E40AF">80×80  |  stride 8  (Small Objects)</text>
+  <line x1="199" y1="312" x2="199" y2="386" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="89" y="388" width="220" height="54" rx="6" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="199" y="409" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A">Conv (s=2) + C3k2  [P4]</text>
+  <text x="199" y="427" text-anchor="middle" font-size="11" fill="#1E40AF">40×40  |  stride 16  (Medium Objects)</text>
+  <line x1="199" y1="442" x2="199" y2="494" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="89" y="496" width="220" height="44" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="199" y="515" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A">Conv (s=2) + C3k2</text>
+  <text x="199" y="531" text-anchor="middle" font-size="10.5" fill="#1E40AF">20×20  |  stride 32</text>
+  <line x1="199" y1="540" x2="199" y2="562" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="89" y="564" width="220" height="44" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="199" y="583" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">SPPF (MaxPool 5×5 ×3)</text>
+  <text x="199" y="599" text-anchor="middle" font-size="10.5" fill="#92400E">Multi-scale Receptive Field</text>
+  <line x1="199" y1="608" x2="199" y2="630" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="89" y="632" width="220" height="54" rx="6" fill="#FDE68A" stroke="#B45309" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="199" y="653" text-anchor="middle" font-size="12" font-weight="700" fill="#78350F">C2PSA (Spatial Attention) [P5]</text>
+  <text x="199" y="671" text-anchor="middle" font-size="11" fill="#92400E">20×20  |  stride 32  (Large Objects)</text>
+
+  
+  <text x="502" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2563EB">Top-Down (FPN ↑)</text>
+  <text x="708" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">Bottom-Up (PAN ↓)</text>
+
+  <line x1="309" y1="285" x2="432" y2="285" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <text x="370" y="278" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">P3 (80×80)</text>
+
+  <line x1="309" y1="415" x2="432" y2="415" stroke="#2563EB" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+  <text x="370" y="408" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">P4 (40×40)</text>
+
+  <path d="M 309 659 L 640 659" stroke="#2563EB" stroke-width="1.8" fill="none" marker-end="url(#arrow-blue)" />
+  <text x="480" y="651" text-anchor="middle" font-size="10" font-weight="700" fill="#1D4ED8">P5 (20×20) from C2PSA</text>
+
+  <path d="M 502 659 L 502 454" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#arrow-blue)" />
+  <rect x="454" y="514" width="96" height="28" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2" />
+  <text x="502" y="532" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">Upsample ×2</text>
+
+  <rect x="434" y="388" width="136" height="54" rx="6" fill="#D1FAE5" stroke="#059669" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="502" y="409" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065F46">Concat + C3k2</text>
+  <text x="502" y="427" text-anchor="middle" font-size="10.5" fill="#047857">FPN-P4 (40×40)</text>
+
+  <line x1="502" y1="388" x2="502" y2="314" stroke="#2563EB" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow-blue)" />
+  <rect x="454" y="336" width="96" height="28" rx="4" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.2" />
+  <text x="502" y="354" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1D4ED8">Upsample ×2</text>
+
+  <rect x="434" y="258" width="136" height="54" rx="6" fill="#A7F3D0" stroke="#047857" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="502" y="279" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Concat + C3k2</text>
+  <text x="502" y="297" text-anchor="middle" font-size="10.5" fill="#065F46">P3_out (80×80)</text>
+
+  <line x1="570" y1="285" x2="854" y2="285" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)" />
+
+  <path d="M 604 285 L 604 345 L 708 345 L 708 386" stroke="#059669" stroke-width="1.6" fill="none" marker-end="url(#arrow-green)" />
+  <rect x="615" y="331" width="84" height="26" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1.2" />
+  <text x="657" y="348" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">Conv (s=2)</text>
+
+  <line x1="570" y1="415" x2="640" y2="415" stroke="#059669" stroke-width="1.5" marker-end="url(#arrow-green)" />
+
+  <rect x="642" y="388" width="136" height="54" rx="6" fill="#A7F3D0" stroke="#047857" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="710" y="409" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Concat + C3k2</text>
+  <text x="710" y="427" text-anchor="middle" font-size="10.5" fill="#065F46">P4_out (40×40)</text>
+
+  <line x1="778" y1="415" x2="854" y2="415" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)" />
+
+  <line x1="710" y1="442" x2="710" y2="630" stroke="#059669" stroke-width="1.6" marker-end="url(#arrow-green)" />
+  <rect x="666" y="514" width="88" height="28" rx="4" fill="#ECFDF5" stroke="#059669" stroke-width="1.2" />
+  <text x="710" y="532" text-anchor="middle" font-size="10.5" font-weight="700" fill="#047857">Conv (s=2)</text>
+
+  <rect x="642" y="632" width="136" height="54" rx="6" fill="#A7F3D0" stroke="#047857" stroke-width="1.8" filter="url(#shadow)" />
+  <text x="710" y="653" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064E3B">Concat + C3k2</text>
+  <text x="710" y="671" text-anchor="middle" font-size="10.5" fill="#065F46">P5_out (20×20)</text>
+
+  <line x1="778" y1="659" x2="854" y2="659" stroke="#059669" stroke-width="1.8" marker-end="url(#arrow-green)" />
+
+  
+  <rect x="856" y="232" width="276" height="106" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" filter="url(#shadow)" />
+  <text x="994" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9F1239">Detect Head — P3 (80×80 = 6,400 pts)</text>
+  <rect x="868" y="259" width="252" height="32" rx="4" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.2" />
+  <text x="994" y="279" text-anchor="middle" font-size="10.5" fill="#881337"><tspan font-weight="700">cv2 (Box):</tspan> 2×Conv 3×3 → 1×1 (64 ch, DFL)</text>
+  <rect x="868" y="297" width="252" height="32" rx="4" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.2" />
+  <text x="994" y="317" text-anchor="middle" font-size="10.5" fill="#881337"><tspan font-weight="700">cv3 (Cls):</tspan> 2×DWConv → 1×1 (nc=1, BCE)</text>
+
+  <rect x="856" y="362" width="276" height="106" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" filter="url(#shadow)" />
+  <text x="994" y="380" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9F1239">Detect Head — P4 (40×40 = 1,600 pts)</text>
+  <rect x="868" y="389" width="252" height="32" rx="4" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.2" />
+  <text x="994" y="409" text-anchor="middle" font-size="10.5" fill="#881337"><tspan font-weight="700">cv2 (Box):</tspan> 2×Conv 3×3 → 1×1 (64 ch, DFL)</text>
+  <rect x="868" y="427" width="252" height="32" rx="4" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.2" />
+  <text x="994" y="447" text-anchor="middle" font-size="10.5" fill="#881337"><tspan font-weight="700">cv3 (Cls):</tspan> 2×DWConv → 1×1 (nc=1, BCE)</text>
+
+  <rect x="856" y="592" width="276" height="106" rx="8" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.6" filter="url(#shadow)" />
+  <text x="994" y="610" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9F1239">Detect Head — P5 (20×20 = 400 pts)</text>
+  <rect x="868" y="619" width="252" height="32" rx="4" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.2" />
+  <text x="994" y="639" text-anchor="middle" font-size="10.5" fill="#881337"><tspan font-weight="700">cv2 (Box):</tspan> 2×Conv 3×3 → 1×1 (64 ch, DFL)</text>
+  <rect x="868" y="657" width="252" height="32" rx="4" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.2" />
+  <text x="994" y="677" text-anchor="middle" font-size="10.5" fill="#881337"><tspan font-weight="700">cv3 (Cls):</tspan> 2×DWConv → 1×1 (nc=1, BCE)</text>
+
+  
+  <path d="M 1132 285 L 1160 285 L 1160 355 L 1192 355" stroke="#334155" stroke-width="1.5" fill="none" marker-end="url(#arrow)" />
+  <path d="M 1132 415 L 1160 415 L 1160 355" stroke="#334155" stroke-width="1.5" fill="none" />
+  <path d="M 1132 645 L 1160 645 L 1160 415" stroke="#334155" stroke-width="1.5" fill="none" />
+
+  <rect x="1194" y="328" width="162" height="54" rx="6" fill="#F3E8FF" stroke="#7C3AED" stroke-width="1.6" filter="url(#shadow)" />
+  <text x="1275" y="350" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">Concat Predictions</text>
+  <text x="1275" y="368" text-anchor="middle" font-size="10.5" fill="#5B21B6">8,400 Boxes + Scores</text>
+  <line x1="1275" y1="382" x2="1275" y2="412" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="1194" y="414" width="162" height="54" rx="6" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="1275" y="436" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">Confidence Filter</text>
+  <text x="1275" y="454" text-anchor="middle" font-size="10.5" fill="#5B21B6">conf ≥ 0.45</text>
+  <line x1="1275" y1="468" x2="1275" y2="498" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="1194" y="500" width="162" height="54" rx="6" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="1275" y="522" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4C1D95">NMS Suppression</text>
+  <text x="1275" y="540" text-anchor="middle" font-size="10.5" fill="#5B21B6">IoU threshold = 0.50</text>
+  <line x1="1275" y1="554" x2="1275" y2="584" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)" />
+
+  <rect x="1194" y="586" width="162" height="62" rx="6" fill="#0F172A" stroke="#0F172A" stroke-width="1.5" filter="url(#shadow)" />
+  <text x="1275" y="610" text-anchor="middle" font-size="12" font-weight="700" fill="#FFFFFF">Final Detections</text>
+  <text x="1275" y="629" text-anchor="middle" font-size="10.5" fill="#CBD5E1">bird: [x, y, w, h, conf]</text>
+
+  
+  <rect x="24" y="728" width="1352" height="54" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="44" y="746" width="18" height="18" rx="3" fill="#BFDBFE" stroke="#1D4ED8" stroke-width="1.2" />
+  <text x="68" y="759" font-size="11" fill="#1E293B">Conv + C3k2 (Backbone)</text>
+  <rect x="220" y="746" width="18" height="18" rx="3" fill="#FDE68A" stroke="#B45309" stroke-width="1.2" />
+  <text x="244" y="759" font-size="11" fill="#1E293B">SPPF / C2PSA Attention</text>
+  <rect x="396" y="746" width="18" height="18" rx="3" fill="#A7F3D0" stroke="#047857" stroke-width="1.2" />
+  <text x="420" y="759" font-size="11" fill="#1E293B">PAN-FPN Fusion (Neck)</text>
+  <rect x="572" y="746" width="18" height="18" rx="3" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.2" />
+  <text x="596" y="759" font-size="11" fill="#1E293B">Decoupled Head (cv2 / cv3)</text>
+  <rect x="768" y="746" width="18" height="18" rx="3" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.2" />
+  <text x="792" y="759" font-size="11" fill="#1E293B">Post-Processing</text>
+  <text x="1358" y="759" text-anchor="end" font-size="11" font-weight="700" fill="#334155">Training Losses:  CIoU (Box)  +  DFL (Edges, reg_max=16)  +  BCE (Class)</text>
+</svg>

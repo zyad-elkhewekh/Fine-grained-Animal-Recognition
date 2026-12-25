@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 460" width="1100" height="460" font-family="Arial, Helvetica, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arr-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="460" fill="#FFFFFF"/>
+
+  <text x="550" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">C2PSA Block — Position-Sensitive Spatial Attention (YOLO11)</text>
+  <text x="550" y="55" text-anchor="middle" font-size="12.5" fill="#475569">Applied at P5 (20×20 = 400 tokens) to Capture Global Context with Low Compute Overhead</text>
+
+  <rect x="24" y="76" width="1052" height="310" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="6 4"/>
+
+  <!-- Input -->
+  <rect x="40" y="198" width="106" height="58" rx="6" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/>
+  <text x="93" y="223" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">Input</text>
+  <text x="93" y="241" text-anchor="middle" font-size="10" fill="#334155">20×20, C_in</text>
+  <line x1="146" y1="227" x2="170" y2="227" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- cv1 -->
+  <rect x="172" y="194" width="108" height="66" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="226" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">cv1 (1×1)</text>
+  <text x="226" y="235" text-anchor="middle" font-size="10" fill="#1E40AF">BN + SiLU</text>
+  <text x="226" y="250" text-anchor="middle" font-size="9.5" fill="#1E40AF">→ 2 · C_h</text>
+  <line x1="280" y1="227" x2="304" y2="227" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Split -->
+  <rect x="306" y="198" width="68" height="58" rx="6" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+  <text x="340" y="223" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">Split</text>
+  <text x="340" y="240" text-anchor="middle" font-size="9.5" fill="#475569">a, b</text>
+
+  <!-- Branch a bypass -->
+  <path d="M 340 198 L 340 118 L 792 118 L 792 196" fill="none" stroke="#7C3AED" stroke-width="1.7" marker-end="url(#arr-p)"/>
+  <text x="566" y="109" text-anchor="middle" font-size="11" font-weight="700" fill="#6D28D9">Branch a — Identity Bypass [C_h]</text>
+
+  <!-- Branch b -> PSABlock container -->
+  <path d="M 340 256 L 340 282 L 404 282" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+  <text x="372" y="274" text-anchor="middle" font-size="10.5" fill="#334155">b</text>
+
+  <!-- PSABlock inner box -->
+  <rect x="406" y="200" width="332" height="164" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.8"/>
+  <text x="572" y="220" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5B21B6">PSABlock (× n)</text>
+
+  <!-- Attention -->
+  <rect x="424" y="236" width="136" height="62" rx="6" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.5"/>
+  <text x="492" y="259" text-anchor="middle" font-size="11" font-weight="700" fill="#4C1D95">Multi-Head</text>
+  <text x="492" y="275" text-anchor="middle" font-size="11" font-weight="700" fill="#4C1D95">Self-Attention</text>
+  <text x="492" y="290" text-anchor="middle" font-size="9.5" fill="#5B21B6">Q, K, V + Pos Enc</text>
+
+  <!-- Residual 1 -->
+  <path d="M 416 267 L 416 322 L 568 322 L 568 276" fill="none" stroke="#6D28D9" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-p)"/>
+  <text x="492" y="336" text-anchor="middle" font-size="9.5" fill="#5B21B6">+ Residual</text>
+
+  <line x1="560" y1="267" x2="584" y2="267" stroke="#334155" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- FFN -->
+  <rect x="586" y="236" width="134" height="62" rx="6" fill="#EDE9FE" stroke="#6D28D9" stroke-width="1.5"/>
+  <text x="653" y="259" text-anchor="middle" font-size="11" font-weight="700" fill="#4C1D95">FFN</text>
+  <text x="653" y="275" text-anchor="middle" font-size="10" fill="#5B21B6">Conv 1×1 (×2)</text>
+  <text x="653" y="290" text-anchor="middle" font-size="9.5" fill="#5B21B6">SiLU + Conv 1×1</text>
+
+  <!-- Residual 2 -->
+  <path d="M 578 267 L 578 322 L 728 322 L 728 276" fill="none" stroke="#6D28D9" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#arr-p)"/>
+  <text x="653" y="336" text-anchor="middle" font-size="9.5" fill="#5B21B6">+ Residual</text>
+
+  <!-- PSABlock -> Concat -->
+  <path d="M 738 282 L 792 282 L 792 258" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Concat -->
+  <rect x="760" y="198" width="66" height="58" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.8"/>
+  <text x="793" y="224" text-anchor="middle" font-size="11.5" font-weight="700" fill="#78350F">Concat</text>
+  <text x="793" y="241" text-anchor="middle" font-size="9.5" fill="#92400E">2 · C_h</text>
+  <line x1="826" y1="227" x2="852" y2="227" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- cv2 -->
+  <rect x="854" y="194" width="110" height="66" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
+  <text x="909" y="218" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">cv2 (1×1)</text>
+  <text x="909" y="235" text-anchor="middle" font-size="10" fill="#1E40AF">BN + SiLU</text>
+  <text x="909" y="250" text-anchor="middle" font-size="9.5" fill="#1E40AF">→ C_out</text>
+  <line x1="964" y1="227" x2="988" y2="227" stroke="#334155" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Output -->
+  <rect x="990" y="198" width="76" height="58" rx="6" fill="#0F172A" stroke="#0F172A" stroke-width="1.5"/>
+  <text x="1028" y="223" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FFFFFF">Output</text>
+  <text x="1028" y="241" text-anchor="middle" font-size="9.5" fill="#CBD5E1">20×20, C_out</text>
+
+  <!-- Note bar -->
+  <rect x="24" y="400" width="1052" height="44" rx="8" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="550" y="427" text-anchor="middle" font-size="11.5" fill="#334155">Why It Matters: Helps the detector focus on the bird even under partial occlusion (branches/leaves) or cluttered natural backgrounds.</text>
+</svg>
