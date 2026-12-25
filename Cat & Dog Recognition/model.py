@@ -4,14 +4,6 @@ from torchvision import models
 from torchvision.models import ResNet18_Weights
 
 
-def get_device() -> torch.device:
-    if torch.cuda.is_available():
-        return torch.device("cuda")
-    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
-        return torch.device("mps")
-    return torch.device("cpu")
-
-
 def build_classifier(num_classes: int, pretrained: bool = True, freeze_backbone: bool = False) -> nn.Module:
     weights = ResNet18_Weights.DEFAULT if pretrained else None
     model = models.resnet18(weights=weights)
