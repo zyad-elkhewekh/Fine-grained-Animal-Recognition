@@ -1,0 +1,36 @@
+                                precision    recall  f1-score   support
+
+                    cat/Birman       0.88      0.97      0.93        39
+                    cat/Bombay       1.00      0.97      0.99        35
+         cat/British_Shorthair       1.00      0.90      0.95        39
+              cat/Egyptian_Mau       0.93      1.00      0.96        37
+                cat/Maine_Coon       0.84      0.95      0.89        39
+                   cat/Persian       0.97      0.85      0.90        39
+                   cat/Ragdoll       0.91      0.82      0.86        39
+              cat/Russian_Blue       0.93      0.97      0.95        39
+                    cat/Sphynx       1.00      1.00      1.00        39
+          dog/american_bulldog       0.73      0.85      0.79        39
+ dog/american_pit_bull_terrier       0.76      0.72      0.74        39
+              dog/basset_hound       0.97      0.90      0.93        39
+                    dog/beagle       0.79      0.95      0.86        39
+                 dog/chihuahua       0.86      0.97      0.92        39
+    dog/english_cocker_spaniel       0.97      0.95      0.96        39
+            dog/great_pyrenees       1.00      0.92      0.96        39
+                  dog/havanese       0.94      0.82      0.88        40
+             dog/japanese_chin       0.95      0.95      0.95        39
+                  dog/keeshond       0.97      0.95      0.96        39
+                dog/leonberger       0.95      0.92      0.94        39
+        dog/miniature_pinscher       0.89      0.87      0.88        39
+              dog/newfoundland       0.97      1.00      0.99        39
+                dog/pomeranian       0.90      0.95      0.93        39
+                       dog/pug       1.00      0.97      0.99        39
+             dog/saint_bernard       0.78      0.92      0.85        39
+                   dog/samoyed       0.97      0.97      0.97        39
+          dog/scottish_terrier       0.97      1.00      0.99        39
+                 dog/shiba_inu       0.95      0.93      0.94        40
+dog/staffordshire_bull_terrier       0.91      0.54      0.68        37
+         dog/yorkshire_terrier       0.88      0.97      0.93        39
+
+                      accuracy                           0.92      1164
+                     macro avg       0.92      0.92      0.91      1164
+                  weighted avg       0.92      0.92      0.91      1164
