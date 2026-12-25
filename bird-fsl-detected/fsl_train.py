@@ -1,18 +1,3 @@
-"""Training and evaluation for the bird few-shot model (Part D).
-
-Import `train` from your start script:
-
-    from fsl_train import train
-    results = train(train_df, val_df, unseen_df, OUT_DIR)
-
-Files written to out_dir:
-    best_encoder.pt, fsl_results.json, train_log.csv   weights, final numbers, per-epoch log
-    curves.png                       loss and accuracy per epoch (updated every epoch)
-    predictions.png, errors.png      original + detected crop with true / predicted subclass
-    per_subclass_accuracy.csv        which subclasses the model finds hardest
-    embeddings_unseen.png            t-SNE of unseen subclasses (do they form clusters?)
-    distance_hist.png                same-subclass vs different-subclass distances + threshold
-"""
 import json
 import math
 import random
@@ -36,9 +21,8 @@ from fsl_data import SEED, LabeledDS, PKBatchSampler, eval_tf
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
 
-# ----------------------------------------------------------------------------- model and loss
+# ======================= model and loss
 class Encoder(nn.Module):
-    """Pretrained ResNet50 -> small head -> L2-normalised embedding."""
 
     def __init__(self, dim=256, pretrained=True):
         super().__init__()
@@ -53,8 +37,6 @@ class Encoder(nn.Module):
 
 
 def batch_hard_loss(emb, labels, margin):
-    """For every image: hardest same-subclass partner vs hardest other-subclass image in the batch.
-    Also returns the share of images where the hardest positive is already closer (train signal)."""
     d = (2 - 2 * emb @ emb.T).clamp(min=1e-8).sqrt()          # euclidean distance, safe gradient
     same = labels[:, None] == labels[None, :]
     eye = torch.eye(len(labels), dtype=torch.bool, device=emb.device)
@@ -64,7 +46,7 @@ def batch_hard_loss(emb, labels, margin):
     return loss, (hardest_pos < hardest_neg).float().mean()
 
 
-# ----------------------------------------------------------------------------- embeddings
+# ======================= embeddings
 class ImgDS(Dataset):
     def __init__(self, df):
         self.paths = list(df.input)
@@ -83,9 +65,8 @@ def embed(enc, df, bs=64, workers=2):
     return torch.cat(out)
 
 
-# ----------------------------------------------------------------------------- metrics
+# ======================= metrics
 def evaluate_seen(er, ref_labels, ev, val_labels):
-    """Nearest class prototype (mean reference embedding). Returns top-1, top-5, predictions."""
     classes = sorted(set(ref_labels))
     arr = np.array(ref_labels)
     protos = torch.stack([F.normalize(er[torch.from_numpy(arr == c)].mean(0), dim=0) for c in classes])
@@ -97,8 +78,6 @@ def evaluate_seen(er, ref_labels, ev, val_labels):
 
 
 def one_shot(eu, labels, n_draws=5):
-    """Unseen subclasses: ONE random reference image per class, the rest are queries.
-    Averaged over several random reference choices because a single draw is noisy."""
     labels, classes, accs = np.array(labels), None, []
     classes = sorted(set(labels))
     for s in range(n_draws):
@@ -127,8 +106,6 @@ def balanced_acc(d, same, t):
 
 
 def no_match_threshold(eu, labels):
-    """Distance below which two birds count as the same subclass.
-    Tuned on half of the unseen subclasses and tested on the other half."""
     labels = np.array(labels)
     half_a = set(sorted(set(labels))[::2])
     in_a = np.array([l in half_a for l in labels])
@@ -139,7 +116,7 @@ def no_match_threshold(eu, labels):
     return t, float(balanced_acc(d_a, s_a, t)), float(balanced_acc(d_b, s_b, t)), (d_b, s_b)
 
 
-# ----------------------------------------------------------------------------- figures
+# ======================= figures
 def _finish(fig, path, show):
     fig.tight_layout()
     fig.savefig(path, dpi=130)
@@ -209,10 +186,10 @@ def plot_distance_hist(d, same, t, path, show=False):
     _finish(fig, path, show)
 
 
-# ----------------------------------------------------------------------------- training
+# ======================= training
 def train(train_df, val_df, unseen_df, out_dir, epochs=30, p=16, k=4, margin=0.3,
           pretrained=True, workers=2, show=True):
-    """p subclasses x k images per batch. train_df / val_df / unseen_df need `input`, `path`, `subclass`."""
+    # p subclasses x k images per batch. train_df / val_df / unseen_df need `input`, `path`, `subclass`
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     random.seed(SEED)
@@ -258,7 +235,7 @@ def train(train_df, val_df, unseen_df, out_dir, epochs=30, p=16, k=4, margin=0.3
             torch.save(enc.state_dict(), out_dir / "best_encoder.pt")
     train_time = time.time() - t0
 
-    # ---- final evaluation with the best weights
+    # final evaluation with the best weights
     enc.load_state_dict(torch.load(out_dir / "best_encoder.pt", map_location=DEVICE))
     t1 = time.time()
     er, ev, eu = embed(enc, refs, workers=workers), embed(enc, val_df, workers=workers), \

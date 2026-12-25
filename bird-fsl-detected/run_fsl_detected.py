@@ -1,13 +1,3 @@
-"""Experiment A: bird few-shot model on DETECTED bird crops.
-
-Run:  python run_fsl_detected.py
-
-Before running, set these environment variables (see the EDIT 1 note below):
-    ANIMAL_DATASET_ROOT   folder that CONTAINS Birds/
-    SPLITS_CSV            path to the shared splits.csv
-    BIRD_DETECTOR_WEIGHTS path to best.pt from the detection notebook
-    FSL_OUT               where to write outputs (optional)
-"""
 import os
 from pathlib import Path
 
@@ -16,16 +6,13 @@ from PIL import Image
 from fsl_data import cache_inputs, load_birds, split_for_fsl
 from fsl_train import train
 
-# ---- EDIT 2: the module that holds load_bird_detector / detect_and_crop_bird ----
 from pipeline import detect_and_crop_bird, load_bird_detector
 
-# ---- EDIT 3: settings you may want to change ----
 PAD_RATIO = 0.10     # extra margin around the detected box
 EPOCHS = 15
 BATCH_SIZE = 32
 
 
-# ---- EDIT 1: nothing to edit here. Set the paths as environment variables instead ----
 def find_dataset_root():
     env = os.environ.get("ANIMAL_DATASET_ROOT")
     if env:
@@ -42,7 +29,6 @@ OUT_DIR = Path(os.environ.get("FSL_OUT", "outputs/fsl")).expanduser() / "detecte
 
 
 def make_preprocess():
-    """image path -> cropped bird (PIL). Also counts images where nothing was detected."""
     detector = load_bird_detector(WEIGHTS)
     stats = {"total": 0, "fallback": 0}
 
@@ -58,7 +44,6 @@ def make_preprocess():
 
 
 def save_contact_sheet(df, out_path, n=16, thumb=160):
-    """4x4 grid of cached crops, to eyeball before training."""
     sheet = Image.new("RGB", (4 * thumb, 4 * thumb))
     for k, p in enumerate(df.sample(min(n, len(df)), random_state=0).input):
         im = Image.open(p).convert("RGB")

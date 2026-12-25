@@ -1,4 +1,3 @@
-"""Data loading for the bird few-shot model (Part D), driven by the shared splits.csv."""
 import random
 from pathlib import Path, PureWindowsPath
 
@@ -14,7 +13,7 @@ MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
 
 
 def load_birds(splits_csv, dataset_root):
-    """Bird rows of splits.csv, with its Windows paths remapped onto dataset_root."""
+    # bird rows of splits.csv, with its windows paths remapped to dataset_root
     df = pd.read_csv(splits_csv)
     df = df[df.parent == "Bird"].reset_index(drop=True)
 
@@ -32,9 +31,8 @@ def load_birds(splits_csv, dataset_root):
 
 def cache_inputs(df, preprocess, out_dir):
     """
-    Run preprocess(image_path) -> PIL.Image once per row and save the result.
-    Experiment A passes the detector crop, experiment B the segmented image.
-    Delete out_dir after retraining the detector or segmenter, or old files are reused.
+    run preprocess(image_path) -> PIL.Image once per row and save the result.
+    delete out_dir after retraining the detector
     """
     df = df.copy()
     inputs = []
@@ -49,7 +47,7 @@ def cache_inputs(df, preprocess, out_dir):
 
 
 def split_for_fsl(df):
-    """Return (train, val of seen subclasses, all images of held-out subclasses)."""
+    # return (train, val of seen subclasses, all images of held-out subclasses)
     classes = sorted(df.subclass.unique())
     n = max(2, round(len(classes) * HOLDOUT_FRAC))
     held = set(random.Random(SEED).sample(classes, n))
@@ -60,7 +58,6 @@ def split_for_fsl(df):
 
 
 def square_pad(img):
-    """Pad with black to a square, so resizing does not distort the bird's shape."""
     side = max(img.size)
     return ImageOps.pad(img, (side, side), color=(0, 0, 0))
 
@@ -72,7 +69,6 @@ train_tf = transforms.Compose([
     transforms.ColorJitter(0.2, 0.2, 0.2),
     transforms.ToTensor(), transforms.Normalize(MEAN, STD)])
 
-# Use this for validation, references, anchors and test images
 eval_tf = transforms.Compose([
     transforms.Lambda(square_pad),
     transforms.Resize((IMG, IMG)),
@@ -80,7 +76,7 @@ eval_tf = transforms.Compose([
 
 
 class TripletDS(Dataset):
-    """(anchor, positive, negative), sampled anew each time an item is read."""
+    # (anchor, positive, negative), sampled anew each time an item is read
 
     def __init__(self, df, tf=train_tf):
         self.paths, self.labels, self.tf = list(df.input), list(df.subclass), tf
@@ -106,7 +102,7 @@ class TripletDS(Dataset):
 
 
 class LabeledDS(Dataset):
-    """(image, class index). Used with PKBatchSampler for hard-negative mining."""
+    # (image, class index). used with PKBatchSampler for hard-negative finding
 
     def __init__(self, df, class_to_idx, tf=train_tf):
         self.paths, self.tf = list(df.input), tf
@@ -120,8 +116,8 @@ class LabeledDS(Dataset):
 
 
 class PKBatchSampler:
-    """Each batch holds P subclasses x K images, so every image has many same- and other-class
-    partners in its batch and the loss can pick the hardest ones."""
+    # each batch holds P subclasses x K images, so every image has many same and other-class
+    # partners in its batch and the loss can pick the hardest ones
 
     def __init__(self, labels, p=16, k=4, batches=None):
         self.by_class = {}
