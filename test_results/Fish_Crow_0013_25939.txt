@@ -1,2 +1,2 @@
 bird
-detected: Fish_Crow | segmented: Shiny_Cowbird
+detected: Common_Raven | segmented: Shiny_Cowbird

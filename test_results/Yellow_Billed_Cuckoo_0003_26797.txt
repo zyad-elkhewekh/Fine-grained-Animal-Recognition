@@ -1,2 +1,2 @@
 bird
-detected: Yellow_billed_Cuckoo | segmented: Yellow_billed_Cuckoo
+detected: Tennessee_Warbler | segmented: Yellow_billed_Cuckoo

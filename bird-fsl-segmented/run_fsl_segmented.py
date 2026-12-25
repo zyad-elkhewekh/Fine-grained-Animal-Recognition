@@ -1,28 +1,10 @@
-"""Experiment B: bird few-shot model on SEGMENTED original birds (black background).
-
-Reuses the exact same dataset split, ResNet-50 Encoder, batch-hard triplet loss,
-evaluation, and checkpoint format (`best_encoder.pt` state_dict) as
-`bird-fsl-detected/` so both Part D / e experiments are directly comparable and
-plug into `pipeline.py` seamlessly.
-
-Usage (local):
-    python "bird-fsl-segmented/run_fsl_segmented.py"
-
-Optional environment variables (also configurable via CLI flags):
-    ANIMAL_DATASET_ROOT   folder that CONTAINS Birds/ (default: <repo>/Dataset)
-    SPLITS_CSV            path to shared splits.csv (default: <repo>/outputs/splits.csv)
-    SEG_WEIGHTS           path to best_seg_unet.pt (default: <repo>/outputs/part_b_segmentation/best_seg_unet.pt)
-    FSL_OUT               output parent folder (default: <repo>/outputs) -> writes to <FSL_OUT>/fsl-segmented
-"""
-from __future__ import annotations
-
+#Imports
 import argparse
 import json
 import os
 import sys
 import time
 from pathlib import Path
-
 import numpy as np
 import torch
 from PIL import Image
@@ -30,25 +12,30 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms as T
 from tqdm.auto import tqdm
 
+
+#Help importing fsl stuff from bird-fsl-detected
 REPO_DIR = Path(__file__).resolve().parent.parent
 _DETECTED_DIR = REPO_DIR / "bird-fsl-detected"
 if _DETECTED_DIR.is_dir():
     sys.path.insert(0, str(_DETECTED_DIR))
 
-from fsl_data import MEAN, STD, load_birds, split_for_fsl  # noqa: E402
-from fsl_train import DEVICE, train  # noqa: E402
+#Getting common stuff from bird-fsl-detected
+from fsl_data import MEAN, STD, load_birds, split_for_fsl
+from fsl_train import DEVICE, train
 
-# Must match animal_segmentation/animal_multi_class_segmentation.py and pipeline.py
-SEG_SIZE = 256
+
+#Constants from segmentation
+SEG_SIZE = 256 #segmented images size (U-Net input size)
 SEG_NUM_CLASSES = 4
 SEG_IDS = {"bird": 1, "cat": 2, "dog": 3}
 
+#constants for training
 DEFAULT_EPOCHS = 15
 DEFAULT_SEG_BATCH_SIZE = 32
 DEFAULT_WORKERS = 2
-DEFAULT_CROP = False # Must match SEGMENTED_CROP in pipeline.py
 
 
+#Handle the dataset foder in different environments (as i trained mainly on Kaggle).
 def find_dataset_root(given: str | None = None) -> Path:
     if given:
         return Path(given).expanduser()
@@ -63,6 +50,7 @@ def find_dataset_root(given: str | None = None) -> Path:
     raise RuntimeError("Set ANIMAL_DATASET_ROOT or pass --data-root to the folder that contains Birds/")
 
 
+#Gets the splits csv.
 def default_splits_csv() -> Path:
     env = os.environ.get("SPLITS_CSV")
     if env:
@@ -70,6 +58,7 @@ def default_splits_csv() -> Path:
     return REPO_DIR / "outputs" / "splits.csv"
 
 
+#Gets the segmentation weights.
 def default_seg_weights() -> Path:
     env = os.environ.get("SEG_WEIGHTS")
     if env:
@@ -77,14 +66,15 @@ def default_seg_weights() -> Path:
     return REPO_DIR / "outputs" / "part_b_segmentation" / "best_seg_unet.pt"
 
 
+#Generates the output folder for the results.
 def default_out_dir() -> Path:
     env = os.environ.get("FSL_OUT")
     base = Path(env).expanduser() if env else REPO_DIR / "outputs"
     return base / "fsl-segmented"
 
 
+#Load the Part B multiclass U-Net (ResNet-34 encoder, 4 classes).
 def load_segmenter(weights_path: Path, device: str):
-    """Load the Part B multiclass U-Net (ResNet-34 encoder, 4 classes)."""
     import segmentation_models_pytorch as smp
 
     if not weights_path.is_file():
@@ -100,19 +90,8 @@ def load_segmenter(weights_path: Path, device: str):
     return net.to(device).eval()
 
 
-def black_background(
-    image: Image.Image,
-    mask: np.ndarray,
-    species: str = "bird",
-    crop: bool = False,
-) -> tuple[Image.Image, str]:
-    """Keep the bird's RGB pixels and zero all non-bird pixels (matches pipeline.py).
-
-    Returns (segmented_image, status) where status is one of:
-      'bird'   -> mask contained bird pixels (class id 1)
-      'any_fg' -> no bird class pixels; kept any non-background animal pixels (mask > 0)
-      'empty'  -> empty predicted mask; kept original image unchanged
-    """
+#Removes the background according to segmentation mask. Returns the masked image and a status string.
+def black_background(image: Image.Image, mask: np.ndarray, species: str = "bird", crop: bool = False) -> tuple[Image.Image, str]:
     fg = mask == SEG_IDS[species]
     status = "bird"
     if not fg.any():
@@ -120,16 +99,13 @@ def black_background(
         status = "any_fg"
     if not fg.any():
         return image, "empty"
+    #if pixel = 1 (bird) then keep original pixel, else set to black (0)
     out = Image.fromarray(np.array(image) * fg[..., None].astype(np.uint8))
-    if crop:
-        ys, xs = np.where(fg)
-        out = out.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
     return out, status
 
 
+#A simple Dataset for the segmentation inference step. Loads images, resizes to SEG_SIZE, normalizes.
 class _SegInferenceDS(Dataset):
-    """Loads bird images and prepares 256x256 tensors for batched U-Net inference."""
-
     def __init__(self, rows: list[tuple[str, str]]):
         self.rows = rows  # list of (src_path, dst_path)
         self.tf = T.Compose([T.ToTensor(), T.Normalize(MEAN, STD)])
@@ -145,6 +121,7 @@ class _SegInferenceDS(Dataset):
         return x, src, dst
 
 
+"""Use If There is a ground truth mask available."""
 def _gt_mask_for_row(row) -> Path | None:
     """Resolve the ground-truth bird mask path if available."""
     mask_col = getattr(row, "mask", None)
@@ -156,25 +133,13 @@ def _gt_mask_for_row(row) -> Path | None:
         if parts[i] == "images":
             candidate = Path(*parts[:i], "masks", *parts[i + 1 :]).with_suffix(".png")
             if candidate.is_file():
-                return candidate
+               return candidate
             break
     return None
 
 
-def cache_segmented_inputs(
-    df,
-    out_cache_dir: Path,
-    seg_weights: Path | None,
-    mask_source: str = "pred",
-    crop: bool = DEFAULT_CROP,
-    seg_batch_size: int = DEFAULT_SEG_BATCH_SIZE,
-    workers: int = DEFAULT_WORKERS,
-) -> tuple[object, dict]:
-    """Generate and cache segmented bird PNGs (RGB foreground, black background).
-
-    Skips images that already exist in `out_cache_dir`. Delete `out_cache_dir`
-    after retraining the segmenter or changing `crop` / `mask_source`.
-    """
+#Saves the segmented images so they don't run every time.
+def cache_segmented_inputs(df, out_cache_dir: Path, seg_weights: Path | None, mask_source: str = "pred", seg_batch_size: int = DEFAULT_SEG_BATCH_SIZE, workers: int = DEFAULT_WORKERS,) -> tuple[object, dict]:
     df = df.copy()
     inputs: list[str] = []
     pending_pred: list[tuple[str, str]] = []
@@ -192,7 +157,6 @@ def cache_segmented_inputs(
     df["input"] = inputs
     stats = {
         "mask_source": mask_source,
-        "crop": crop,
         "total_images": len(df),
         "newly_processed": 0,
         "bird_mask": 0,
@@ -227,7 +191,7 @@ def cache_segmented_inputs(
                         orig = im.convert("RGB")
                         w, h = orig.size
                     mask = np.array(Image.fromarray(pred_small).resize((w, h), Image.NEAREST))
-                    seg_img, status = black_background(orig, mask, species="bird", crop=crop)
+                    seg_img, status = black_background(orig, mask, species="bird")
                     seg_img.save(dst_path)
                     stats["newly_processed"] += 1
                     if status == "bird":
@@ -239,7 +203,7 @@ def cache_segmented_inputs(
         del seg_model
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-    else:
+    else: #Only runs it there is ground truth masks available.
         for r, dst in tqdm(pending_gt, desc="Applying GT bird masks"):
             dst_path = Path(dst)
             dst_path.parent.mkdir(parents=True, exist_ok=True)
@@ -252,7 +216,7 @@ def cache_segmented_inputs(
                 mask = np.where(m > 127, SEG_IDS["bird"], 0).astype(np.uint8)
             else:
                 mask = np.zeros((h, w), dtype=np.uint8)
-            seg_img, status = black_background(orig, mask, species="bird", crop=crop)
+            seg_img, status = black_background(orig, mask, species="bird")
             seg_img.save(dst_path)
             stats["newly_processed"] += 1
             if status == "bird":
@@ -266,8 +230,8 @@ def cache_segmented_inputs(
     return df, stats
 
 
+#Saves a contact sheet of random segmented images for visual inspection.
 def save_contact_sheet(df, out_path: Path, n: int = 16, thumb: int = 160) -> None:
-    """4x4 grid of cached segmented birds to visually verify masks before training."""
     sheet = Image.new("RGB", (4 * thumb, 4 * thumb))
     for k, p in enumerate(df.sample(min(n, len(df)), random_state=0).input):
         with Image.open(p) as im:
@@ -277,6 +241,7 @@ def save_contact_sheet(df, out_path: Path, n: int = 16, thumb: int = 160) -> Non
     sheet.save(out_path)
 
 
+#Command-line argument parsing (Input Handeling).
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data-root", help="Folder containing Birds/ (env: ANIMAL_DATASET_ROOT)")
@@ -285,7 +250,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--out-dir", help="Output folder (default: <FSL_OUT or outputs>/fsl-segmented)")
     p.add_argument("--mask-source", choices=["pred", "gt"], default="pred",
                    help="Use predicted U-Net masks (default, per spec) or ground-truth masks")
-    p.add_argument("--crop", action="store_true", default=DEFAULT_CROP,
+    p.add_argument("--crop", action="store_true",
                    help="Crop tight bounding box around segmented bird (default: False)")
     p.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     p.add_argument("--p", type=int, default=16, help="Subclasses per PK batch")
@@ -321,7 +286,6 @@ def main() -> None:
         out_cache_dir=cache_dir,
         seg_weights=seg_weights if args.mask_source == "pred" else None,
         mask_source=args.mask_source,
-        crop=args.crop,
         seg_batch_size=args.seg_batch_size,
         workers=args.workers,
     )

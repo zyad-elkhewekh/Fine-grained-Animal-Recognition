@@ -1,25 +1,26 @@
 anchor: anchor.jpg
-result: no match
+result: Brewer_Sparrow_0067_107480.jpg
 model: segmented, threshold: 1.090
 
 distances (smaller = more similar):
-Mourning_Warbler_0021_166560.jpg	1.192
+Brewer_Sparrow_0067_107480.jpg	0.755
+Mourning_Warbler_0021_166560.jpg	1.193
 Mourning_Warbler_0009_166429.jpg	1.308
-Mourning_Warbler_0014_166427.jpg	1.325
+Mourning_Warbler_0014_166427.jpg	1.324
 Pine_Grosbeak_0034_38987.jpg	1.336
 Shiny_Cowbird_0037_24440.jpg	1.379
 Downy_Woodpecker_0120_183926.jpg	1.401
-Downy_Woodpecker_0121_184002.jpg	1.406
-Shiny_Cowbird_0026_796847.jpg	1.417
+Downy_Woodpecker_0121_184002.jpg	1.410
+Shiny_Cowbird_0026_796847.jpg	1.420
 Pine_Grosbeak_0009_38609.jpg	1.425
-American_Crow_0067_25443.jpg	1.443
+American_Crow_0067_25443.jpg	1.444
 Western_Grebe_0033_36395.jpg	1.469
 Horned_Puffin_0019_101063.jpg	1.472
 American_Crow_0043_25666.jpg	1.476
 American_Crow_0068_25198.jpg	1.486
 Horned_Puffin_0016_100993.jpg	1.513
-Crested_Auklet_0040_794912.jpg	1.514
-Crested_Auklet_0028_794951.jpg	1.539
-Crested_Auklet_0052_794952.jpg	1.545
+Crested_Auklet_0040_794912.jpg	1.515
+Crested_Auklet_0028_794951.jpg	1.541
 Rhinoceros_Auklet_0021_2089.jpg	1.546
 Rhinoceros_Auklet_0014_797522.jpg	1.549
+Crested_Auklet_0052_794952.jpg	1.549
