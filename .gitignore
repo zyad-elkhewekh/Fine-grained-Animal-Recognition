@@ -10,3 +10,4 @@ __pycache__/
 .vscode/
 outputs/fsl-segmented/crops_segmented
 venv/
+outputs/part_c_detection/yolo11s_output/yolo_birds_dataset
