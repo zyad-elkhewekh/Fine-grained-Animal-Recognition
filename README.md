@@ -63,8 +63,6 @@ outputs/
 └── Cat & Dog Recognition/best_segmented.pt
 ```
 
-Download link: _add link_
-
 ## Training
 
 Run the stages in this order, since later ones depend on earlier outputs.
