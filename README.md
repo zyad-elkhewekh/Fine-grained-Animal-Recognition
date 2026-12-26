@@ -102,19 +102,38 @@ python individual_test.py --anchor anchor.jpg --images unseen_birds
 Finds the image most similar to the anchor, or reports `no match`. Use `--use detected` to switch models. The result is saved to `individual_result.txt`.
 
 ## Results
-
-| Task | Metric | Value |
+ 
+All scores are on validation data.
+ 
+| Task | Result |
+|---|---|
+| Parent classification | Accuracy 98.73% |
+| Segmentation | mIoU 0.917 (background 0.971, bird 0.894, cat 0.899, dog 0.902) |
+| Bird detection | mAP50 0.906, mAP50-95 0.496, precision 0.769, recall 0.930 |
+| Cat and dog, original images | Accuracy 91.32% |
+| Cat and dog, segmented images | Accuracy 90.81% (ground-truth masks) |
+ 
+### Bird few-shot recognition
+ 
+| Input | Top-1 | Top-5 | Unseen 1-shot | No-match threshold |
+|---|---|---|---|---|
+| Detected crop | 81.78% | 96.80% | 84.81% | 1.14 |
+| Segmented bird | 73.67% | 93.48% | 80.19% | 1.09 |
+ 
+### Training and testing times
+ 
+| Model | Training | Validation / testing |
 |---|---|---|
-| Parent classification | Validation accuracy | _add_ |
-| Segmentation | mIoU | _add_ |
-| Detection | mAP50 / mAP50-95 | _add_ |
-| Bird few-shot, detected | Top-1 / unseen 1-shot | _add_ |
-| Bird few-shot, segmented | Top-1 / unseen 1-shot | _add_ |
-| Cat and dog, original | Accuracy / macro F1 | _add_ |
-| Cat and dog, segmented | Accuracy / macro F1 | _add_ |
-
+| Parent classification | 105.3 min | 58.9 s |
+| Segmentation | 245.5 min | 28.3 min (total over 25 epochs) |
+| Bird detection | _add_ | 689.1 s |
+| Bird few-shot, detected | 34.8 min | 32.2 s |
+| Bird few-shot, segmented | 34.4 min | 28.3 s |
+| Cat and dog, original | 68.3 min | _add_ |
+| Cat and dog, segmented | 74.4 min | _add_ |
+ 
 ## Team
-
+ 
 | Member | Part |
 |---|---|
 | Mariam | Dataset preparation and parent classification |
