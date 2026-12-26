@@ -1,0 +1,7 @@
+Inside Project Home Folder Run:
+
+integrated_test:
+python integrated_test.py --images test_images --data ..\CVDatasetFall26
+
+individual_test:
+python individual_test.py --anchor anchor.jpg --images unseen_birds

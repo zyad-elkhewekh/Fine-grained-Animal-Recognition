@@ -1,6 +1,6 @@
+#Imports
 import argparse, json, time
 from pathlib import Path, PureWindowsPath
-
 import cv2
 import numpy as np
 import pandas as pd
@@ -13,13 +13,17 @@ from torchvision import models
 from torchvision.transforms import functional as TF
 from ultralytics import YOLO
 
+
+#Output Path and Model Weights
 OUT = Path(__file__).resolve().parent / "outputs"
 PARENT_W = OUT / "parent class Classification" / "best_parent_model.pt"
 DETECT_W = OUT / "part_c_detection" / "bird_detector" / "weights" / "best.pt"
 SEG_W = OUT / "part_b_segmentation" / "best_seg_unet.pt"
-FSL_DIRS = {"detected": OUT / "fsl-detected", "segmented": OUT / "fsl-segmented"}
+FSL_DIRS = {"detected": OUT / "fsl-detected", "segmented": OUT / "fsl-segmented"} #both fsl wights in one dictionary.
 PET_W = OUT / "Cat & Dog Recognition" / "best_segmented.pt"
 
+
+#Constants
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
 MEAN, STD = [0.485, 0.456, 0.406], [0.229, 0.224, 0.225]
@@ -28,27 +32,32 @@ PALETTE = np.array([[0, 0, 0], [220, 20, 60], [30, 144, 255], [50, 205, 50]], np
 REFS_PER_CLASS = 20
 
 
+#change the size of the image to a tensor and normalize it for the model.
 def tensor(img, size):
     x = TF.to_tensor(img.resize((size, size), Image.BILINEAR))
     return TF.normalize(x, MEAN, STD)[None].to(DEVICE)
 
 
+#Pads the image to make it square, filling with black.
 def square(img):
     side = max(img.size)
     return ImageOps.pad(img, (side, side), color=(0, 0, 0))
 
 
+#Loads the model weights and sets it to evaluation mode.
 def load_state(net, path):
     net.load_state_dict(torch.load(path, map_location=DEVICE))
     return net.to(DEVICE).eval()
 
 
+#Creates a ResNet18 model with a custom number of output classes.
 def resnet18(n):
     m = models.resnet18()
     m.fc = nn.Linear(m.fc.in_features, n)
     return m
 
 
+#Defines an encoder model that uses a ResNet50 backbone and a custom head for feature extraction and normalization.
 class Encoder(nn.Module):
     def __init__(self, dim=256):
         super().__init__()
@@ -61,19 +70,17 @@ class Encoder(nn.Module):
 
 
 class Birds:
-    """Detector, segmenter and the two few-shot encoders."""
-
+    #Loads the Yolo, Unet, and Encoder models for bird detection, segmentation, and embedding.
     def __init__(self):
         self.detector = YOLO(str(DETECT_W))
         self.segmenter = load_state(
             smp.Unet("resnet34", encoder_weights=None, classes=4), SEG_W)
         self.encoders = {k: load_state(Encoder(), d / "best_encoder.pt")
                          for k, d in FSL_DIRS.items()}
-        stats = FSL_DIRS["segmented"] / "seg_stats.json"
-        self.seg_crop = stats.exists() and json.loads(stats.read_text()).get("crop", False)
 
+    #Applies the Yolo model to detect birds in an image,
+    #returning the cropped bird image and a visualization with bounding boxes.
     def detect(self, path):
-        """Return (cropped bird, visualization in BGR)."""
         bgr = cv2.imread(str(path))
         res = self.detector.predict(bgr, conf=0.25, verbose=False)[0]
         if len(res.boxes) == 0:
@@ -92,11 +99,15 @@ class Birds:
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 255, 0), 2)
         return Image.fromarray(cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)), vis
 
+    #Applies the Unet model to segment the bird from the background,
+    #returning a mask where the bird is labeled as 1 and the background as 0.
     @torch.no_grad()
     def mask(self, img):
         small = self.segmenter(tensor(img, 256)).argmax(1)[0].cpu().numpy().astype(np.uint8)
         return np.array(Image.fromarray(small).resize(img.size, Image.NEAREST))
 
+    #Segments the bird from the image using the provided mask, 
+    #returning a new image where the background is blacked out.
     def segmented_bird(self, img, mask):
         fg = mask == 1
         if not fg.any():
@@ -104,24 +115,24 @@ class Birds:
         if not fg.any():
             return img
         out = Image.fromarray(np.array(img) * fg[..., None].astype(np.uint8))
-        if self.seg_crop:
-            ys, xs = np.where(fg)
-            out = out.crop((int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1))
         return out
 
+    #Processes an image by detecting the bird, segmenting it,
+    #and returning both the cropped and segmented images along with the visualization and mask.
     def inputs(self, path):
         img = Image.open(path).convert("RGB")
         crop, vis = self.detect(path)
         mask = self.mask(img)
         return {"detected": crop, "segmented": self.segmented_bird(img, mask)}, vis, mask
 
+    #Embeds the provided image using the appropriate encoder based on the kind (detected or segmented),
+    #returning a normalized feature vector.
     @torch.no_grad()
     def embed(self, kind, img):
         return self.encoders[kind](tensor(square(img), 224))[0].cpu()
 
 
 def build_gallery(birds, data_root):
-    """One prototype (mean embedding of training images) per bird subclass."""
     cache = OUT / "test_gallery.pt"
     stamp = [p.stat().st_mtime for p in
              (DETECT_W, SEG_W, *(d / "best_encoder.pt" for d in FSL_DIRS.values()))]
