@@ -129,8 +129,8 @@ All scores are on validation data.
 | Bird detection | _add_ | 689.1 s |
 | Bird few-shot, detected | 34.8 min | 32.2 s |
 | Bird few-shot, segmented | 34.4 min | 28.3 s |
-| Cat and dog, original | 68.3 min | _add_ |
-| Cat and dog, segmented | 74.4 min | _add_ |
+| Cat and dog, original | 68.3 min | 37.5 ms per image |
+| Cat and dog, segmented | 74.4 min | 58.9 ms per image |
  
 ## Team
  
